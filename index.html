@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nikhil Golla — Cinematic Constellation Portfolio (with Rocket Tour)</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root{--bg:#040816;--panel:#071028;--text:#e6eef8}
+  html,body{height:100%;margin:0;background:var(--bg);font-family:Inter,system-ui,Arial;color:var(--text);overflow:hidden}
+  header{position:fixed;left:26px;top:18px;z-index:60}
+  .hero{background:rgba(255,255,255,0.02);padding:14px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+  .title{font-weight:800;font-family:Rajdhani,system-ui,Arial;font-size:22px;letter-spacing:0.6px}
+  .subtitle{font-size:13px;color:rgba(230,238,248,0.8);margin-top:6px}
+
+  #three-container{position:fixed;inset:0;z-index:0}
+  canvas { display:block; width:100%; height:100% }
+
+  .overlay{position:fixed;left:0;right:0;bottom:34px;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:70;pointer-events:none}
+  .hint{pointer-events:auto;background:rgba(255,255,255,0.03);padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.04);font-weight:700}
+  .tip{font-size:12px;color:rgba(230,238,248,0.65);margin-top:8px}
+
+  /* UPDATED: Label color, font size, and text shadow for better visibility and increased opacity */
+  .star-label{
+    position:absolute;transform:translate(-50%, -100%);pointer-events:none;font-family:Rajdhani,system-ui; font-weight:800; font-size:14px;
+    color:#FFB86B; /* warm neon orange - not white */
+    text-shadow:0 0 10px rgba(255,184,107,0.9), 0 0 26px rgba(255,140,50,0.6);
+    opacity:0; transition:opacity 220ms ease, transform 240ms ease; white-space:nowrap; padding:6px 10px; border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02)
+  }
+
+  #modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:120}
+  #modal.open{display:flex}
+  .modal-card{background:var(--panel);padding:14px;border-radius:12px;max-width:980px;width:94%;color:var(--text);border:1px solid rgba(255,255,255,0.06);box-shadow:0 14px 60px rgba(0,0,0,0.6); perspective: 1000px;}
+  .modal-title{font-weight:800;font-family:Rajdhani,system-ui;margin-bottom:8px}
+  .close-btn{cursor:pointer;border-radius:8px;padding:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);color:var(--text)}
+  .back-btn{position:fixed;left:18px;top:86px;z-index:90;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;color:var(--text);cursor:pointer;display:none}
+  .modal-content{margin-top:10px;line-height:1.5;color:rgba(230,238,248,0.95); max-height: 68vh; overflow-y: auto; font-size:14px; display:flex; gap:12px; align-items:flex-start;}
+  .modal-left{flex:1 1 45%;}
+  .modal-right{flex:1 1 55%; min-height:320px; position:relative; border-radius:10px; overflow:hidden; background:linear-gradient(180deg, rgba(8,15,30,0.6), rgba(5,8,16,0.6)); border:1px solid rgba(255,255,255,0.02);}
+  .modal-desc{font-size:13px;color:rgba(230,238,248,0.9);padding:12px}
+  .effect-tabs{display:none;} /* Hidden */
+  .tab{cursor:pointer;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+  .tab.active{background:linear-gradient(90deg, rgba(255,184,107,0.12), rgba(136,204,255,0.04)); border-color:rgba(255,184,107,0.2);}
+
+  #cinematic-blur{position:fixed;inset:0;z-index:85;pointer-events:none;opacity:0;transition:opacity 240ms ease}
+  #cinematic-blur::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center, rgba(255,255,255,0.02), rgba(255,255,255,0) 50%);backdrop-filter: blur(6px);}
+
+  #intro-screen{
+    position: fixed; inset: 0; z-index: 150;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #040816; color: #e6eef8;
+    opacity: 1; transition: opacity 1s ease;
+  }
+  #intro-screen.fade-out { opacity: 0; pointer-events: none; }
+  .intro-title{ font-size: 5vw; font-weight: 800; font-family: Rajdhani, system-ui, Arial; }
+  .intro-subtitle{ font-size: 1.5vw; color: rgba(230,238,248,0.8); margin-top: 10px; }
+  .intro-description {
+    margin-top: 20px; font-size: 1.2vw; line-height: 1.6; max-width: 60%; text-align: center;
+    min-height: 3em; /* Reserve space for typing effect */
+  }
+  .intro-links { margin-top: 25px; display: flex; gap: 20px; font-size: 1.1vw; }
+  .intro-links a { color: #88ccff; text-decoration: none; transition: color 0.3s ease; }
+  .intro-links a:hover { color: #b3e0ff; }
+
+  .start-btn{
+    margin-top: 40px; padding: 12px 28px;
+    background: rgba(255,255,255,0.05); color: #e6eef8;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 999px;
+    font-size: 1.2vw; cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .start-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-3px); }
+
+  /* small responsive tweaks */
+  @media (max-width:720px){
+    .title{font-size:18px}
+    .subtitle{font-size:12px}
+    .hero{padding:10px 12px}
+    .intro-title{ font-size: 10vw; }
+    .intro-subtitle{ font-size: 3vw; }
+    .intro-description { font-size: 3vw; max-width: 90%; }
+    .intro-links { flex-direction: column; gap: 10px; font-size: 3.5vw;}
+    .start-btn{ font-size: 3.5vw; padding: 10px 22px; }
+    .modal-content{flex-direction:column}
+    .modal-right{min-height:240px}
+  }
+
+  /* NEW: Modal right panel content */
+  .modal-right-content {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 2;
+      color: #e6eef8;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(2px);
+  }
+  .modal-right-content h4 {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #88ccff;
+  }
+  .modal-right-content ul {
+      list-style-type: '👉 ';
+      padding-left: 20px;
+      margin: 0;
+  }
+  .modal-right-content li {
+      margin-bottom: 4px;
+      font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div id="intro-screen">
+  <div class="intro-title">Nikhil Golla</div>
+  <div class="intro-subtitle">Cinematic Constellation</div>
+  <div id="introDescription" class="intro-description"></div>
+  <div class="intro-links">
+    <a href="YOUR_LINKEDIN_URL_HERE" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn Profile</a>
+    <a href="YOUR_GITHUB_URL_HERE" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+    <a href="YOUR_LEETCODE_URL_HERE" target="_blank">LeetCode</a>
+    <a href="YOUR_RESUME_URL_HERE" target="_blank" download><i class="fas fa-file-alt"></i> Download Resume</a>
+  </div>
+  <button id="startBtn" class="start-btn">Enter Portfolio</button>
+</div>
+
+<header style="opacity:0; transition:opacity 1s ease 1s;">
+  <div class="hero">
+    <div class="title">Nikhil Golla</div>
+    <div class="subtitle">Final-year Computer Science • Anantapur • nikhil.2022@vitstudent.ac.in</div>
+  </div>
+</header>
+
+<div id="three-container" style="opacity:0; transition:opacity 1s ease 1s;"></div>
+
+<div class="overlay" style="opacity:0; transition:opacity 1s ease 1s;">
+  <div class="hint">Rocket Tour active — watch the rocket visit your sections</div>
+  <div class="tip">Hover to reveal labels • Press ESC to go back/close</div>
+</div>
+
+<div id="cinematic-blur" aria-hidden="true"></div>
+<button id="backBtn" class="back-btn">← Back</button>
+<div id="labels-root" style="position:fixed;inset:0;pointer-events:none;z-index:75"></div>
+
+<div id="modal" aria-hidden="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div id="modalTitle" class="modal-title"></div>
+        <div id="modalSubtitle" style="font-size:13px;color:rgba(230,238,248,0.7)"></div>
+      </div>
+      <div><button id="closeModal" class="close-btn">Close ✕</button></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-left">
+        <div id="modalBody" class="modal-desc">Loading...</div>
+        </div>
+      <div class="modal-right">
+        <canvas id="effectCanvasRings" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+        <div id="techStackContent" class="modal-right-content">
+            </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================
+   CONFIG & RESUME DATA
+   ========================= */
+const INITIAL_CAM_Z = 1200;        // camera position z (applied from simple version)
+const ZOOM_DISTANCE = 380;         // camera distance from anchor when zoomed (from simple version)
+const ANIM_DURATION = 1.2;         // seconds (cinematic)
+let rotationPaused = false;
+let lastFrameTime = performance.now();
+window.introAnimationActive = true;
+window._introAnimStartTime = undefined;
+
+const RESUME = {
+  header: {
+    name: "Nikhil Golla",
+    email: "nikhil.2022@vitstudent.ac.in",
+    linkedin: "https://www.linkedin.com/in/nikhil-golla-608514274",
+    github: "https://github.com/NikhilGolla72/",
+    leetcode: "https://leetcode.com/u/NikhilGolla76/"
+  },
+  summary: "Final-year Computer Science student at VIT with a passion for solving real-world problems through software development. Skilled in data structures, algorithms, and building full-stack applications. Eager to learn, contribute, and grow in a dynamic engineering environment.",
+  experience: [
+    { title: "Full Stack Intern — Kyure", period: "Jan 2025 – May 2025", bullets: [
+        "Contributed to both front-end and back-end development, including building APIs and conducted integration testing via Postman.",
+        "Implemented new features, improved platform performance by 40%, and collaborated closely with the engineering team.",
+        "Platform used by 6-7 startups within the university to post their internships."
+    ], tech: ["React", "Node.js", "Express", "MongoDB","Postman"]},
+    { title: "SDE Intern — Bluestock Fintech", period: "Jan 2025 – Feb 2025", bullets: [
+        "Led a team of 7 in developing a full-stack IPO management platform using Django, Django REST Framework, and PostgreSQL.",
+        "Designed and implemented secure, scalable REST APIs to handle sensitive financial data for 500+ simulated users.",
+        "Collaborated via Git and Postman for versioning and integration testing."
+    ], tech: ["Django", "Django REST Framework", "PostgreSQL", "Git", "Postman"]}
+  ],
+  projects: [
+    { title:"VolunSteer", desc:"Built a responsive web platform to match volunteers with opportunities using ML-based skill-matching algorithms. Improved match success rate by 25%. Enabled organizations to post opportunities.", tech: ["Flask", "React","HTML","CSS","Jupyter Notebooks", "ML Algorithms", "Python"] },
+    { title:"CareerX", desc:"Developed an AI-driven career counseling platform using K-Nearest Neighbors via a FastAPI backend. Achieved 90% accuracy in aptitude-based recommendations for 150+ test users. Integrated with a Next.js frontend for real-time interaction.", tech: ["FastAPI", "Next.js", "K-Nearest Neighbors", "Python"] },
+    { title:"AcademiCore", desc:"Built a scalable application using layered and MVC architecture. Integrated JWT-based authentication, role-based access control. Optimized database queries and service logic to improve response time under high-load scenarios. Reduced API response time by 35%. Deployed on AWS EC2 with Docker and persistent RDS storage. Monitored with CloudWatch.", tech: ["Spring Boot", "AWS", "Docker", "MySQL", "Java", "React"] }
+  ],
+  skills: {
+    languages: ["Java", "Python", "C++", "TypeScript"],
+    frameworks: ["Flask", "Spring Boot", "Django", "React", "Node.js", "Express", "HTML", "CSS", "Bootstrap"],
+    databases: ["MySQL", "PostgreSQL", "MongoDB", "Advanced SQL"],
+    tools_devops: ["Git", "GitHub", "Docker", "Postman", "AWS (EC2, RDS, CloudWatch)"],
+    machine_learning: ["TensorFlow", "PyTorch", "Pandas", "NumPy", "Matplotlib"],
+    operating_systems: ["Linux (Ubuntu)", "Windows"]
+  },
+  education: { school:"VIT", degree:"B.Tech CSE - IoT", period:"Sep 2022 – Jul 2026", cgpa:"8.75" },
+  resume_download_url: "https://drive.google.com/file/d/1-Ej2kT-Md1UjY5JNnwAa7Zz1GzxIDCFP/view?usp=sharing"
+};
+
+const PORTFOLIO = [
+  { id:'about', title:'About Me', items:[{ title:'Summary', body: RESUME.summary }] },
+  { id:'experience', title:'Work Experience', items: RESUME.experience.map(e => ({ title: e.title, body: e.bullets.join('\n'), tech: e.tech })) },
+  { id:'projects', title:'Key Projects', items: RESUME.projects.map(p => ({ title: p.title, body: p.desc, tech: p.tech })) },
+  { id:'skills', title:'Technical Skills', items:[{ title:'Skills Overview', body:`**Languages:** ${RESUME.skills.languages.join(', ')}\n\n**Frameworks:** ${RESUME.skills.frameworks.join(', ')}\n\n**Databases:** ${RESUME.skills.databases.join(', ')}` }] },
+  { id:'education', title:'Education', items:[{ title: RESUME.education.school, body: `${RESUME.education.degree} — CGPA: ${RESUME.education.cgpa} (${RESUME.education.period})` }] },
+  { id:'contact', title:'Connect', items:[{ title:'Email', body: RESUME.header.email }, { title:'LinkedIn', body: RESUME.header.linkedin }] }
+];
+
+/* =========================
+   THREE.JS Scene Setup
+   ========================= */
+const container = document.getElementById('three-container');
+const labelsRoot = document.getElementById('labels-root');
+const backBtn = document.getElementById('backBtn');
+const cinematicBlur = document.getElementById('cinematic-blur');
+const introScreen = document.getElementById('intro-screen');
+const startBtn = document.getElementById('startBtn');
+const header = document.querySelector('header');
+const overlay = document.querySelector('.overlay');
+const introDescriptionEl = document.getElementById('introDescription');
+
+let scene, camera, renderer, raycaster, rootGroup;
+let topNodes = [], innerGroups = [], hoverLabelElems = new Map();
+let mouse = new THREE.Vector2(), intersects = [];
+window.currentlyHovered = null;
+window.isSectionFocused = false;
+let orbitGroup = new THREE.Group();
+
+// Rocket related
+let rocketGroup = null;
+let rocketTourActive = false;
+let rocketTourCompleted = false;
+let rocketPath = []; // world positions
+let rocketSpeed = 0.6; // units per second (tweakable)
+let rocketIndex = 0;
+let rocketStartTime = 0;
+let totalRocketTourDuration = 5000; // 5 seconds total
+
+/* --------------------
+   Typing animation (doubled speed)
+   -------------------- */
+// typing at ~10ms per character (previously 15)
+function typeEffect(element, text, i = 0) {
+    if (i < text.length) {
+        element.innerHTML += text.charAt(i);
+        setTimeout(() => typeEffect(element, text, i + 1), 8); // 3x faster
+    } else {
+        // Once typing is done, show the button
+        startBtn.style.pointerEvents = 'auto';
+        startBtn.style.opacity = 1;
+    }
+}
+
+/* =========================
+   Init on DOMContentLoaded
+   ========================= */
+document.addEventListener('DOMContentLoaded', () => {
+    header.style.opacity = 0;
+    overlay.style.opacity = 0;
+    container.style.opacity = 0;
+    backBtn.style.display = 'none';
+
+    init();
+    animate();
+
+    startBtn.style.pointerEvents = 'none';
+    startBtn.style.opacity = 0;
+    typeEffect(introDescriptionEl, RESUME.summary);
+
+    document.querySelector('.intro-links a[href="YOUR_LINKEDIN_URL_HERE"]').href = RESUME.header.linkedin;
+    document.querySelector('.intro-links a[href="YOUR_GITHUB_URL_HERE"]').href = RESUME.header.github;
+    document.querySelector('.intro-links a[href="YOUR_LEETCODE_URL_HERE"]').href = RESUME.header.leetcode;
+    document.querySelector('.intro-links a[href="YOUR_RESUME_URL_HERE"]').href = RESUME.resume_download_url;
+});
+
+startBtn.addEventListener('click', () => {
+    introScreen.classList.add('fade-out');
+    container.style.opacity = 1;
+
+    setTimeout(() => {
+        rootGroup.visible = true;
+        orbitGroup.visible = true;
+        header.style.opacity = 1;
+        overlay.style.opacity = 1;
+        introScreen.style.display = 'none';
+        rotationPaused = false;
+        window.introAnimationActive = false;
+
+        // start rocket tour automatically when user enters portfolio
+        startRocketTour();
+    }, 1000);
+});
+
+/* =========================
+   Init Three
+   ========================= */
+function init(){
+  scene = new THREE.Scene();
+
+  camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 5000);
+  camera.position.set(0, 0, INITIAL_CAM_Z);
+  camera.lookAt(0,0,0);
+
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  container.appendChild(renderer.domElement);
+
+  // starfield
+  const STAR_COUNT = 1600;
+  const starPos = new Float32Array(STAR_COUNT*3);
+  for(let i=0;i<STAR_COUNT;i++){
+    starPos[i*3+0] = THREE.MathUtils.randFloatSpread(5200);
+    starPos[i*3+1] = THREE.MathUtils.randFloatSpread(3200);
+    starPos[i*3+2] = THREE.MathUtils.randFloatSpread(5200);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color:0xffffff, size:1.4, transparent:true, opacity:0.9 });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  // subtle animated nebula as background using large sprite (gives depth)
+  const nebCanvas = document.createElement('canvas'); nebCanvas.width = nebCanvas.height = 256;
+  const nctx = nebCanvas.getContext('2d');
+  const ng = nctx.createRadialGradient(128,128,20,128,128,128);
+  ng.addColorStop(0,'rgba(12,20,40,0.45)'); ng.addColorStop(0.5,'rgba(8,12,30,0.25)'); ng.addColorStop(1,'rgba(2,6,12,0)');
+  nctx.fillStyle = ng; nctx.fillRect(0,0,256,256);
+  const nebTex = new THREE.CanvasTexture(nebCanvas);
+  const nebMat = new THREE.SpriteMaterial({ map:nebTex, opacity:0.6, transparent:true });
+  const neb = new THREE.Sprite(nebMat); neb.scale.set(3800,1200,1); neb.position.set(0,0,-800);
+  scene.add(neb);
+
+  rootGroup = new THREE.Group();
+  rootGroup.visible = false;
+  scene.add(rootGroup);
+
+  orbitGroup = new THREE.Group();
+  orbitGroup.visible = false;
+  scene.add(orbitGroup);
+
+  buildCinematicConstellation();
+
+  raycaster = new THREE.Raycaster();
+
+  // events
+  window.addEventListener('resize', onWindowResize);
+  renderer.domElement.addEventListener('pointermove', onPointerMove);
+  renderer.domElement.addEventListener('pointerdown', onPointerDown);
+
+  backBtn.addEventListener('click', ()=> {
+    window.isSectionFocused = false;
+    window.currentlyFocused = null;
+    dispatchZoomBack();
+  });
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      if(document.getElementById('modal').classList.contains('open')) closeModal();
+      else if(window.isSectionFocused) dispatchZoomBack();
+    }
+  });
+
+  // rocket (invisible until tour starts)
+  rocketGroup = makeRocket();
+  rocketGroup.visible = false;
+  scene.add(rocketGroup);
+
+  // create a gentle camera ambient target object for smoothing
+  camera.userData.target = new THREE.Vector3(0,0,0);
+}
+
+/* =========================
+   Build Constellation (same as before)
+   ========================= */
+function buildCinematicConstellation(){
+  topNodes.forEach(n => { if(n.group) rootGroup.remove(n.group); });
+  hoverLabelElems.forEach(lbl => lbl.remove());
+  hoverLabelElems.clear();
+  topNodes = [];
+
+  const N = PORTFOLIO.length;
+  const fixedNodePositions = [
+      new THREE.Vector3(-450, 200, 50),
+      new THREE.Vector3(-150, 180, -30),
+      new THREE.Vector3(200, 250, 10),
+      new THREE.Vector3(500, -50, -80),
+      new THREE.Vector3(0, -300, 120),
+      new THREE.Vector3(-300, -180, -70)
+  ];
+
+  const fixedNodeConnections = [
+      [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 5], [1, 4], [0, 2]
+  ];
+
+  for(let i=0;i<N;i++){
+    const pos = fixedNodePositions[i % fixedNodePositions.length].clone();
+    const g = new THREE.Group();
+    g.position.copy(pos);
+
+    const size = 28 + Math.round(Math.random()*12);
+    const coreGeo = new THREE.SphereGeometry(size*0.5, 24, 24);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    g.add(core);
+
+    const glow = makeGlowSprite(Math.round(size*6 + 160), 0xffffff);
+    glow.position.set(0,0,-8);
+    g.add(glow);
+
+    core.userData = { type: 'section', entry: PORTFOLIO[i], initialGlowOpacity: glow.material.opacity };
+
+    const ringGeo = new THREE.RingGeometry(size*0.55, size*0.82, 48);
+    const ringMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.06, side:THREE.DoubleSide });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI/2;
+    ring.position.set(0,0,-12);
+    g.add(ring);
+
+    rootGroup.add(g);
+    topNodes.push({ group: g, core, glow, entry: PORTFOLIO[i] });
+
+    const label = document.createElement('div');
+    label.className = 'star-label';
+    label.innerText = PORTFOLIO[i].title;
+    labelsRoot.appendChild(label);
+    hoverLabelElems.set(g.uuid, label);
+  }
+
+  const connectedPairs = new Set();
+  fixedNodeConnections.forEach(conn => {
+      const idxA = conn[0], idxB = conn[1];
+      if (idxA < topNodes.length && idxB < topNodes.length) {
+          const nodeA = topNodes[idxA], nodeB = topNodes[idxB];
+          const pairKey = `${nodeA.group.uuid}-${nodeB.group.uuid}`;
+          const pairKey2 = `${nodeB.group.uuid}-${nodeA.group.uuid}`;
+          if (!connectedPairs.has(pairKey) && !connectedPairs.has(pairKey2)) {
+              const curve = new THREE.CatmullRomCurve3([nodeA.group.position.clone(), nodeB.group.position.clone()]);
+              const pts = curve.getPoints(40);
+              const geom = new THREE.BufferGeometry().setFromPoints(pts);
+              const mat = new THREE.LineBasicMaterial({ color:0x88ccff, transparent:true, opacity:0.08 + Math.random()*0.05 });
+              const line = new THREE.Line(geom, mat);
+              rootGroup.add(line);
+              connectedPairs.add(pairKey);
+          }
+      }
+  });
+
+  rootGroup.position.set(0, 18, 0);
+}
+
+/* ========== Utility: glow sprite ========== */
+function makeGlowSprite(size=200, color=0xffffff){
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(0.2,'rgba(255,255,255,0.9)');
+  g.addColorStop(0.5,'rgba(255,255,255,0.25)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,256,256);
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.SpriteMaterial({ map:tex, color:color, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(size, size, 1);
+  return s;
+}
+
+/* =========================
+   Rocket: procedural mini rocket (white)
+   ========================= */
+function makeRocket(){
+  const g = new THREE.Group();
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:0.3, roughness:0.4 });
+  const bodyGeo = new THREE.CylinderGeometry(8, 8, 40, 16);
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.rotation.z = Math.PI/2;
+  body.position.set(0,0,0);
+  g.add(body);
+
+  const noseGeo = new THREE.ConeGeometry(10, 18, 16);
+  const nose = new THREE.Mesh(noseGeo, bodyMat);
+  nose.rotation.z = Math.PI/2;
+  nose.position.set(22,0,0);
+  g.add(nose);
+
+  const finGeo = new THREE.BoxGeometry(2, 12, 6);
+  const finMat = new THREE.MeshStandardMaterial({ color:0x222222, metalness:0.1, roughness:0.5 });
+  const fin1 = new THREE.Mesh(finGeo, finMat); fin1.position.set(-4,-9,0); fin1.rotation.z=0.25;
+  const fin2 = new THREE.Mesh(finGeo, finMat); fin2.position.set(-4,9,0); fin2.rotation.z=-0.25;
+  g.add(fin1); g.add(fin2);
+
+  // flame sprite (animated by scaling)
+  const flameCanvas = document.createElement('canvas'); flameCanvas.width = flameCanvas.height = 128;
+  const fctx = flameCanvas.getContext('2d');
+  const fg = fctx.createRadialGradient(64,64,4,64,64,64);
+  fg.addColorStop(0,'rgba(255,200,50,1)');
+  fg.addColorStop(0.4,'rgba(255,120,20,0.9)');
+  fg.addColorStop(1,'rgba(255,60,20,0)');
+  fctx.fillStyle = fg; fctx.fillRect(0,0,128,128);
+  const ftex = new THREE.CanvasTexture(flameCanvas);
+  const flameMat = new THREE.SpriteMaterial({ map:ftex, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending });
+  const flame = new THREE.Sprite(flameMat); flame.scale.set(32,32,1); flame.position.set(-28,0,0);
+  g.add(flame);
+  g.userData.flame = flame;
+
+  // small point light to make the rocket pop
+  const pl = new THREE.PointLight(0xffd4a3, 0.8, 200);
+  pl.position.set(0,0,20); g.add(pl);
+
+  // initial orientation and scale
+  g.scale.set(1,1,1);
+  g.rotation.order = 'ZYX';
+  return g;
+}
+
+/* =========================
+   Rocket Tour Controls
+   - build rocketPath from topNodes world positions
+   - animate rocket along path with easing
+   - camera follows rocket with offset and lerp
+   ========================= */
+function buildRocketPath(){
+  rocketPath = [];
+  // gather world positions for topNodes (in their world coords)
+  topNodes.forEach(n => {
+    const pw = new THREE.Vector3(); n.group.getWorldPosition(pw); rocketPath.push({ pos: pw.clone(), id: n.entry.id, title: n.entry.title, group: n.group });
+  });
+  // Add a final point to fly off-screen
+  const offScreenPos = new THREE.Vector3(innerWidth / 2, -innerHeight / 2, -300).unproject(camera);
+  offScreenPos.x = 2000;
+  offScreenPos.y = 1200;
+  offScreenPos.z = 800;
+  rocketPath.push({ pos: offScreenPos, id: 'exit', title: 'Exit' });
+}
+
+function startRocketTour(){
+  if(rocketTourActive || rocketTourCompleted) return;
+  buildRocketPath();
+  if(rocketPath.length < 1) return;
+  rocketTourActive = true;
+  rocketGroup.visible = true;
+  rocketIndex = 0;
+  rocketStartTime = performance.now();
+  // begin at camera-front area, just outside view
+  rocketGroup.position.copy(new THREE.Vector3(0, -1200, 0));
+  // launch loop
+  rocketAnimateToIndex(0);
+}
+
+function rocketAnimateToIndex(index){
+  if(!rocketTourActive || index >= rocketPath.length) {
+    if(rocketTourActive) stopRocketTour();
+    return;
+  }
+  
+  const startPos = rocketGroup.position.clone();
+  const targetPathPoint = rocketPath[index];
+  const targetPos = targetPathPoint.pos.clone();
+  
+  const totalDuration = totalRocketTourDuration;
+  const perLegDuration = totalDuration / (rocketPath.length); // Adjusted for the exit point
+  const startTime = performance.now();
+  const endTime = startTime + perLegDuration;
+
+  (function step(){
+    const now = performance.now();
+    const t = Math.min(1, (now - startTime) / perLegDuration);
+    const ease = t<0.5 ? 2*t*t : -1 + (4-2*t)*t;
+    
+    // Lerp rocket position
+    const curPos = new THREE.Vector3().lerpVectors(startPos, targetPos, ease);
+    rocketGroup.position.copy(curPos);
+
+    // point rocket nose towards the target
+    const targetDir = targetPos.clone().sub(curPos).normalize();
+    const lookAtQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), targetDir);
+    rocketGroup.quaternion.slerp(lookAtQuaternion, 0.1);
+    
+    // flame pulse
+    const flame = rocketGroup.userData.flame;
+    if(flame) {
+      const pulse = 0.9 + Math.abs(Math.sin(now*0.02 + index)) * 0.25;
+      flame.scale.set(28*pulse, 18*pulse, 1);
+      flame.material.opacity = 0.6 + Math.random()*0.4;
+    }
+
+    // camera follows rocket smoothly
+    camera.userData.target.lerp(curPos.clone().add(new THREE.Vector3(250, 0, 40)), 0.08);
+
+    // label glow: find closest node and pulse its label when rocket approaching
+    pulseLabelsNear(rocketGroup.position, 140);
+    
+    if(t < 1) requestAnimationFrame(step);
+    else {
+      // If this is the last star, initiate the exit phase
+      if (index === rocketPath.length - 2) {
+          // Fade out rocket and overlay
+          const exitStartTime = performance.now();
+          const exitDuration = 1000;
+          (function exitStep() {
+              const now2 = performance.now();
+              const exitT = Math.min(1, (now2 - exitStartTime) / exitDuration);
+              rocketGroup.visible = true; // Stay visible until fade-out
+              rocketGroup.position.lerp(targetPos, exitT);
+              rocketGroup.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1), -Math.PI/2), 0.02);
+              rocketGroup.scale.lerp(new THREE.Vector3(0.5,0.5,0.5), 0.05);
+              rocketGroup.children.forEach(c => { if(c.material) c.material.opacity = 1 - exitT; });
+              
+              overlay.style.opacity = Math.max(0, 1 - exitT*1.2);
+
+              if (exitT < 1) {
+                  requestAnimationFrame(exitStep);
+              } else {
+                  stopRocketTour();
+                  rocketGroup.visible = false;
+                  overlay.style.display = 'none';
+              }
+          })();
+      } else {
+        // move to next leg
+        rocketAnimateToIndex(index + 1);
+      }
+    }
+  })();
+}
+
+function pulseLabelsNear(pos, threshold){
+  topNodes.forEach(n => {
+    const world = new THREE.Vector3(); n.group.getWorldPosition(world);
+    const dist = world.distanceTo(pos);
+    const label = hoverLabelElems.get(n.group.uuid);
+    if(label){
+      if(dist < threshold){
+        label.style.opacity = 1;
+        label.style.transform = 'translate(-50%,-110%) scale(1.06)';
+        label.style.boxShadow = '0 8px 26px rgba(255,184,107,0.12)';
+      } else {
+        const cameraDist = camera.position.distanceTo(world);
+        const out = Math.max(0, 1 - (cameraDist - 160) / 1200);
+        label.style.opacity = Math.min(1.0, out * 1.0); // Increased opacity
+        label.style.transform = 'translate(-50%,-100%) scale(1)';
+        label.style.boxShadow = 'none';
+      }
+    }
+  });
+}
+
+function stopRocketTour(){
+  rocketTourActive = false;
+  rocketGroup.visible = false;
+  rotationPaused = false;
+  overlay.style.opacity = 0;
+  rocketTourCompleted = true; // Mark tour as completed
+  // Start the subtle constellation rotation once the tour ends
+  rootGroup.userData.rotationSpeed = 0.00008;
+}
+
+/* =========================
+   Interaction: hover & click
+   ========================= */
+function onPointerMove(e){
+  if (window.introAnimationActive) return;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ( (e.clientX - rect.left) / rect.width ) * 2 - 1;
+  mouse.y = - ( (e.clientY - rect.top) / rect.height ) * 2 + 1;
+
+  let pickableObjects = [];
+  pickableObjects = topNodes.map(t => t.core).concat(innerGroups.flatMap(g => g.map(o => o.collider)));
+
+  raycaster.setFromCamera(mouse, camera);
+  intersects = raycaster.intersectObjects(pickableObjects, true);
+
+  if(intersects.length){
+    const hit = intersects[0].object;
+    const parentGroup = hit.parent;
+    var lbl = hoverLabelElems.get(parentGroup.uuid);
+
+    if(window.currentlyHovered !== parentGroup){
+      if(window.currentlyHovered){
+        var prev = hoverLabelElems.get(window.currentlyHovered.uuid);
+        if(prev) prev.style.opacity = 0;
+        const prevNode = topNodes.find(n => n.group === window.currentlyHovered);
+        if (prevNode && prevNode.core.userData.initialGlowOpacity !== undefined) {
+             prevNode.glow.material.opacity = prevNode.core.userData.initialGlowOpacity;
+        }
+      }
+      window.currentlyHovered = parentGroup;
+      if(lbl) lbl.style.opacity = 1;
+      renderer.domElement.style.cursor = 'pointer';
+      const currentNode = topNodes.find(n => n.group === window.currentlyHovered);
+      if (currentNode) currentNode.core.userData.initialGlowOpacity = currentNode.glow.material.opacity;
+    }
+  } else {
+    if(window.currentlyHovered){
+      var lbl = hoverLabelElems.get(window.currentlyHovered.uuid);
+      if(lbl) lbl.style.opacity = 0;
+      const prevNode = topNodes.find(n => n.group === window.currentlyHovered);
+      if (prevNode && prevNode.core.userData.initialGlowOpacity !== undefined) {
+           prevNode.glow.material.opacity = prevNode.core.userData.initialGlowOpacity;
+      }
+      window.currentlyHovered = null;
+      renderer.domElement.style.cursor = 'default';
+    }
+  }
+}
+
+function onPointerDown(e){
+  if (window.introAnimationActive) return;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ( (e.clientX - rect.left) / rect.width ) * 2 - 1;
+  mouse.y = - ( (e.clientY - rect.top) / rect.height ) * 2 + 1;
+
+  let pickableObjects = [];
+  pickableObjects = topNodes.map(t => t.core).concat(innerGroups.flatMap(g => g.map(o => o.collider)));
+
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(pickableObjects, true);
+
+  if(hits.length){
+    const hit = hits[0].object;
+    const ud = hit.userData || {};
+
+    if(ud.type === 'section' && !document.getElementById('modal').classList.contains('open')){
+      // pause rocket tour when user manually opens a section
+      stopRocketTour();
+      rotationPaused = true;
+      window.isSectionFocused = true;
+      dispatchZoomToSection(hit.parent, ud.entry, performance.now());
+    }
+    else if(ud.type === 'item' && window.isSectionFocused){
+      openModal(ud.item, ud.section);
+    }
+  }
+}
+
+/* =========================
+   Zoom helpers + inner nodes
+   ========================= */
+function dispatchZoomToSection(group, entry, now){
+  if(window.currentlyFocused && window.currentlyFocused.id === entry.id) return;
+  window.currentlyFocused = entry;
+
+  cinematicBlur.style.opacity = 1;
+
+  const anchorWorld = new THREE.Vector3();
+  group.getWorldPosition(anchorWorld);
+
+  // ⭐ THE FIX: Update the camera's persistent look-at target ⭐
+  camera.userData.target.copy(anchorWorld); // Ensure the animate loop keeps looking at this point
+
+  const dir = camera.position.clone().sub(anchorWorld).normalize();
+  const toPos = anchorWorld.clone().add(dir.multiplyScalar(ZOOM_DISTANCE));
+
+  const from = camera.position.clone();
+  const to = toPos.clone();
+  const start = performance.now();
+  const duration = ANIM_DURATION * 1000;
+
+  let shakeIntensity = 0.5;
+  const shakeDuration = 500;
+  let shakeStartTime = now;
+
+  topNodes.forEach(t => { t.glow.material.opacity = (t.group === group) ? 1.0 : 0.12; });
+
+  (function step(now){
+    const p = Math.min(1, (now - start) / duration);
+    const ease = p<0.5 ? 2*p*p : -1 + (4-2*p)*p;
+    camera.position.lerpVectors(from, to, ease);
+    // During animation, you can still explicitly lookAt, but the target is set for after
+    camera.lookAt( anchorWorld.x, anchorWorld.y, anchorWorld.z );
+
+    if (now - shakeStartTime < shakeDuration) {
+        const shakeX = (Math.random() * 2 - 1) * shakeIntensity;
+        const shakeY = (Math.random() * 2 - 1) * shakeIntensity;
+        camera.position.x += shakeX;
+        camera.position.y += shakeY;
+        shakeIntensity *= 0.98;
+    }
+
+    if(p < 1) requestAnimationFrame(step);
+    else {
+      camera.updateMatrixWorld(true);
+      camera.updateProjectionMatrix();
+      setTimeout(()=> {
+        spawnInnerNodesGuaranteedVisible(anchorWorld, entry);
+        cinematicBlur.style.opacity = 0;
+        backBtn.style.display = 'block';
+      }, 80);
+    }
+  })(performance.now());
+}
+
+function dispatchZoomBack(){
+  cinematicBlur.style.opacity = 1;
+
+  const from = camera.position.clone();
+  const to = new THREE.Vector3(0,0,INITIAL_CAM_Z);
+  const start = performance.now();
+  const duration = ANIM_DURATION * 1000;
+
+  window.isSectionFocused = false;
+  window.currentlyFocused = null;
+
+  (function step(now){
+    const p = Math.min(1, (now - start) / duration);
+    const ease = p<0.5 ? 2*p*p : -1 + (4-2*p)*p;
+    camera.position.lerpVectors(from, to, ease);
+    camera.lookAt(0,0,0);
+    if(p < 1) requestAnimationFrame(step);
+    else {
+      innerGroups.forEach(grp => grp.forEach(o => {
+        if(o.line) rootGroup.remove(o.line);
+        orbitGroup.remove(o.group);
+        if(o.labelEl) { o.labelEl.remove(); hoverLabelElems.delete(o.group.uuid); }
+      }));
+      innerGroups.length = 0;
+      topNodes.forEach(t => { t.glow.material.opacity = 0.95; });
+      rotationPaused = false;
+      cinematicBlur.style.opacity = 0;
+      backBtn.style.display = 'none';
+
+      // resume rocket tour if user hasn't interacted more
+      if (!rocketTourCompleted) {
+          startRocketTour();
+      }
+    }
+  })(performance.now());
+}
+
+/* =========================
+   Spawn inner nodes (FIXED)
+   ========================= */
+function spawnInnerNodesGuaranteedVisible(anchorWorld, entry){
+  // Clear existing inner nodes and lines
+  innerGroups.forEach(garr => garr.forEach(o => {
+    if(o.line) rootGroup.remove(o.line);
+    orbitGroup.remove(o.group);
+    if(o.labelEl) { o.labelEl.remove(); hoverLabelElems.delete(o.group.uuid); }
+  }));
+  innerGroups.length = 0;
+
+  const items = entry.items || [];
+  const count = Math.max(1, items.length);
+
+  // Set the orbitGroup's position to the anchor world position
+  orbitGroup.position.copy(anchorWorld);
+
+  const groupArr = [];
+  const orbitalRadius = 140 + count * 15;
+  const orbitalSpeed = (Math.random() > 0.5 ? 1 : -1) * (0.0005 + Math.random() * 0.0003);
+
+  for(let i=0;i<count;i++){
+    const angle = (i / count) * Math.PI * 2;
+    const xOffset = orbitalRadius * Math.cos(angle) + (Math.random() * 20 - 10);
+    const yOffset = orbitalRadius * Math.sin(angle) + (Math.random() * 20 - 10);
+    const zOffset = Math.random() * 40 - 20;
+
+    const g = new THREE.Group();
+    // Position nodes relative to the orbitGroup's origin (0,0,0)
+    g.position.set(xOffset, yOffset, zOffset);
+
+    const core = new THREE.Mesh(new THREE.SphereGeometry(10.6, 24, 24), new THREE.MeshBasicMaterial({ color:0x88ccff }));
+    core.userData = { type:'item', item: items[i] || { title: 'Item', body: '' }, section: entry };
+    g.add(core);
+
+    const colliderGeo = new THREE.SphereGeometry(14.6, 8, 8);
+    const colliderMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0 });
+    const collider = new THREE.Mesh(colliderGeo, colliderMat);
+    collider.userData = core.userData;
+    g.add(collider);
+
+    const glow = makeGlowSprite(150, 0x88ccff);
+    glow.position.set(0,0,-6);
+    g.add(glow);
+
+    const ring1 = new THREE.Mesh(new THREE.RingGeometry(16, 22, 64), new THREE.MeshBasicMaterial({ color:0x88ccff, transparent:true, opacity:0.12, side:THREE.DoubleSide }));
+    ring1.rotation.x = Math.PI/2; ring1.userData = { rotSpeed: 0.006 + Math.random()*0.006 };
+    g.add(ring1);
+
+    const ring2 = new THREE.Mesh(new THREE.RingGeometry(11, 15, 64), new THREE.MeshBasicMaterial({ color:0x88ccff, transparent:true, opacity:0.08, side:THREE.DoubleSide }));
+    ring2.rotation.x = Math.PI/2; ring2.userData = { rotSpeed: -0.007 - Math.random()*0.006 }; ring2.rotation.z = Math.PI/4;
+    g.add(ring2);
+
+    // Connecting line from the center of the orbitGroup to the inner node
+    const connCurve = new THREE.CatmullRomCurve3([ new THREE.Vector3(0,0,0), new THREE.Vector3(xOffset/2, yOffset/2, zOffset), g.position.clone() ]);
+    const connPts = connCurve.getPoints(28);
+    const connGeom = new THREE.BufferGeometry().setFromPoints(connPts);
+    const connLine = new THREE.Line(connGeom, new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0.12 }));
+    g.add(connLine);
+
+    orbitGroup.add(g);
+
+    const label = document.createElement('div');
+    label.className = 'star-label';
+    label.innerText = (items[i] && items[i].title) ? items[i].title : 'Item';
+    labelsRoot.appendChild(label);
+    hoverLabelElems.set(g.uuid, label);
+
+    groupArr.push({ group: g, core, collider, rings: [ring1, ring2], glow, line: connLine, labelEl: label, orbitalSpeed });
+  }
+
+  innerGroups.push(groupArr);
+}
+
+/* =========================
+   Modal logic with animated backgrounds
+   ========================= */
+function openModal(item, section){
+  document.getElementById('modalTitle').innerText = item.title || '';
+  document.getElementById('modalSubtitle').innerText = section.title || '';
+  const body = document.getElementById('modalBody'); body.innerHTML = '';
+
+  if(item.body && item.body.includes('\n')){
+    const lines = item.body.split('\n').map(s=>s.trim()).filter(Boolean);
+    const ul = document.createElement('ul'); ul.style.paddingLeft='18px';
+    lines.forEach((l, index)=>{
+      const li = document.createElement('li');
+      li.innerHTML = l;
+      li.style.animationDelay = `${index * 0.06}s`;
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  } else {
+    const p = document.createElement('div');
+    p.innerHTML = item.body || '';
+    body.appendChild(p);
+  }
+
+  // Update right panel with tech stack or general skills
+  const techStackContent = document.getElementById('techStackContent');
+  techStackContent.innerHTML = '';
+
+  let skillsToDisplay = [];
+  let heading = '';
+
+  // Handle Projects and Experience sections
+  if (section.id === 'about') {
+      heading = 'Open to Positions';
+      skillsToDisplay = [
+          "Software Developer",
+          "Full Stack Developer",
+          "Machine Learning Engineer",
+          "Backend Developer (Spring Boot, Python, Java)",
+          "AI/ML Engineer"
+      ];
+  } else if ((section.id === 'projects' || section.id === 'experience') && item.tech && item.tech.length > 0) {
+      skillsToDisplay = item.tech;
+      heading = 'Tech Stack';
+  } else if (section.id === 'skills') {
+      heading = 'Skills Overview';
+      skillsToDisplay = [
+        `Languages: ${RESUME.skills.languages.join(', ')}`,
+        `Frameworks: ${RESUME.skills.frameworks.join(', ')}`,
+        `Databases: ${RESUME.skills.databases.join(', ')}`,
+        `Tools & DevOps: ${RESUME.skills.tools_devops.join(', ')}`,
+        `Machine Learning: ${RESUME.skills.machine_learning.join(', ')}`,
+        `Operating Systems: ${RESUME.skills.operating_systems.join(', ')}`
+      ];
+  } else if (section.id === 'education') {
+      heading = 'Education Details';
+      skillsToDisplay = [`Degree: ${RESUME.education.degree}`, `CGPA: ${RESUME.education.cgpa}`, `Period: ${RESUME.education.period}`];
+  } else if (section.id === 'contact') {
+      heading = 'Connect';
+      skillsToDisplay = [`Email: ${RESUME.header.email}`, `LinkedIn: ${RESUME.header.linkedin}`];
+  } else { // Generic fallback for other sections
+      heading = 'Relevant Skills';
+      skillsToDisplay = RESUME.skills.languages.slice(0, 3).concat(RESUME.skills.frameworks.slice(0, 3));
+  }
+  const h4 = document.createElement('h4');
+  h4.innerText = heading;
+  techStackContent.appendChild(h4);
+  const ul = document.createElement('ul');
+  skillsToDisplay.forEach(t => {
+      const li = document.createElement('li');
+      li.innerHTML = t;
+      ul.appendChild(li);
+  });
+  techStackContent.appendChild(ul);
+
+
+  document.getElementById('modal').classList.add('open');
+  startRingsEffect();
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  // Cancel the rings effect animation loop when modal closes
+  if(effAnimHandles.rings) cancelAnimationFrame(effAnimHandles.rings);
+}
+
+/* =========================
+   Modal Effect Implementations (only Rings remains)
+   ========================= */
+const canvasRings = document.getElementById('effectCanvasRings');
+let effCtx = { rings:null };
+let effAnimHandles = { rings:null };
+
+function resizeModalCanvases(){
+  canvasRings.width = canvasRings.clientWidth * devicePixelRatio;
+  canvasRings.height = canvasRings.clientHeight * devicePixelRatio;
+}
+window.addEventListener('resize', resizeModalCanvases);
+
+function startRingsEffect(){
+  resizeModalCanvases();
+  const ctx = canvasRings.getContext('2d'); effCtx.rings = ctx;
+  const w = canvasRings.width, h = canvasRings.height;
+  // create small orbiting particles
+  const parts = [];
+  for(let i=0;i<28;i++){
+    parts.push({
+      r: 30 + Math.random()*160,
+      ang: Math.random()*Math.PI*2,
+      speed: 0.0007 + Math.random()*0.0014,
+      size: 1.6 + Math.random()*3.4,
+      hue: 200 + Math.random()*60
+    });
+  }
+  (function loop(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(0,0,0,0.1)'; // subtle dark fade
+    ctx.fillRect(0,0,w,h);
+    ctx.save();
+    ctx.translate(w/2, h/2);
+    const t = performance.now()*0.0009;
+    parts.forEach(p=>{
+      p.ang += p.speed * 40;
+      const x = Math.cos(p.ang + t) * p.r;
+      const y = Math.sin(p.ang + t*0.8) * (p.r*0.45);
+      ctx.beginPath();
+      // Neon cyan color for consistency
+      const hue = 195;
+      ctx.fillStyle = `hsla(${hue},80%,65%,0.9)`;
+      ctx.arc(x, y, p.size * (1 + Math.sin(t*2 + p.ang)*0.4), 0, Math.PI*2);
+      ctx.fill();
+    });
+    // faint rings
+    ctx.strokeStyle = 'rgba(136,204,255,0.06)';
+    ctx.lineWidth = 1*devicePixelRatio;
+    for(let i=1;i<5;i++){
+      ctx.beginPath(); ctx.arc(0,0, 40*i + Math.sin(t*0.5)*6, 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.restore();
+    effAnimHandles.rings = requestAnimationFrame(loop);
+  })();
+}
+
+/* =========================
+   Render / Animate loop
+   ========================= */
+function animate(){
+  requestAnimationFrame(animate);
+
+  const now = performance.now();
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  // camera idle drift when not paused (still allow rocket camera target control)
+  if(!rotationPaused && !rocketTourActive){
+    const t = now * 0.00012;
+    const offsetX = Math.sin(t * 0.6) * 8;
+    const offsetY = Math.cos(t * 0.45) * 6;
+    const desiredCam = new THREE.Vector3(offsetX, offsetY, INITIAL_CAM_Z);
+    camera.position.lerp(desiredCam, 0.04);
+    camera.lookAt(0,0,0);
+    // Constellation rotation only active after rocket tour is done
+    if(rootGroup.userData.rotationSpeed) {
+      rootGroup.rotation.z += rootGroup.userData.rotationSpeed * (1 + Math.sin(t*0.4)*0.22);
+      rootGroup.rotation.x = Math.sin(now*0.00008) * 0.02;
+    }
+  }
+
+  // if rocket tour active, camera should follow rocket.userData.target
+  if(rocketTourActive){
+    // camera follows the rocket's position
+    const targ = rocketGroup.position;
+    const currentCamPos = camera.position.clone();
+    const newCamPos = new THREE.Vector3().subVectors(targ, new THREE.Vector3(250, 0, -60));
+    camera.position.lerpVectors(currentCamPos, newCamPos, 0.08);
+    camera.lookAt(targ.x, targ.y, targ.z);
+  } else {
+    // soften camera lookAt target when not in rocket
+    camera.lookAt(camera.userData.target.x, camera.userData.target.y, camera.userData.target.z);
+  }
+
+  // twinkle primary glows and hover pulse
+  const t2 = now * 0.0006;
+  topNodes.forEach((n,i) => {
+    if (window.currentlyHovered && n.group === window.currentlyHovered) {
+        const pulse = 0.95 + Math.sin(now * 0.005) * 0.1;
+        n.glow.material.opacity = THREE.MathUtils.clamp(pulse, 0.48, 1.0);
+    } else {
+        const flicker = 0.92 + Math.sin(t2 + i*0.7) * 0.06;
+        n.glow.material.opacity = THREE.MathUtils.clamp(flicker, 0.48, 1.0);
+    }
+  });
+
+  // inner rings and label updates + orbital animation
+  innerGroups.forEach(grp => {
+    grp.forEach(obj => {
+      obj.group.rotation.z += obj.orbitalSpeed;
+      obj.rings.forEach(r => r.rotation.z += r.userData.rotSpeed);
+      if(obj.labelEl){
+        const pos = new THREE.Vector3();
+        obj.group.getWorldPosition(pos);
+        const proj = pos.clone().project(camera);
+        const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+        obj.labelEl.style.left = sx + 'px';
+        obj.labelEl.style.top = sy + 'px';
+        const inViewport = proj.x > -1 && proj.x < 1 && proj.y > -1 && proj.y < 1 && proj.z > -1 && proj.z < 1;
+        obj.labelEl.style.opacity = inViewport ? 0.98 : 0;
+      }
+    });
+  });
+
+  // update top labels
+  hoverLabelElems.forEach((el, uuid) => {
+    const obj = scene.getObjectByProperty('uuid', uuid);
+    if(!obj){ el.style.opacity = 0; return; }
+    const pos = new THREE.Vector3();
+    obj.getWorldPosition(pos);
+    const proj = pos.clone().project(camera);
+    const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+    el.style.left = sx + 'px'; el.style.top = sy + 'px';
+
+    const inViewport = proj.x > -1 && proj.x < 1 && proj.y > -1 && proj.y < 1 && proj.z > -1 && proj.z < 1;
+    if(!inViewport){ el.style.opacity = 0; return; }
+
+    if(window.currentlyHovered && obj.parent === window.currentlyHovered) el.style.opacity = 1;
+    else {
+      const dist = camera.position.distanceTo(pos);
+      const out = Math.max(0, 1 - (dist - 160) / 1200);
+      el.style.opacity = Math.min(1.0, out * 1.0);
+    }
+  });
+
+  renderer.render(scene, camera);
+}
+
+/* =========================
+   Utilities
+   ========================= */
+function onWindowResize(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  resizeModalCanvases();
+}
+</script>
+</body>
+</html>
