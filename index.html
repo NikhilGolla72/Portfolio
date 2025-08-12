@@ -266,7 +266,7 @@ let totalRocketTourDuration = 5000; // 5 seconds total
 function typeEffect(element, text, i = 0) {
     if (i < text.length) {
         element.innerHTML += text.charAt(i);
-        setTimeout(() => typeEffect(element, text, i + 1), 10); // 3x faster
+        setTimeout(() => typeEffect(element, text, i + 1), 5); // 3x faster
     } else {
         // Once typing is done, show the button
         startBtn.style.pointerEvents = 'auto';
